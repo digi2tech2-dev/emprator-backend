@@ -10,26 +10,35 @@ const {
 } = require('../../shared/errors/AppError');
 const { normalizeProviderDecimalPrice } = require('../../shared/utils/decimalPrecision');
 
+const redactProvider = (provider) => {
+    const safe = provider?.toObject ? provider.toObject() : { ...(provider || {}) };
+    const hasApiToken = Boolean(safe.apiToken || safe.apiKey);
+    delete safe.apiToken;
+    delete safe.apiKey;
+    return { ...safe, hasApiToken };
+};
+
 // =============================================================================
 // PROVIDER CRUD
 // =============================================================================
 
 const createProvider = async ({ name, baseUrl, apiKey, apiToken, adapterType, syncInterval, isActive }) => {
-    const existing = await Provider.findOne({ name: new RegExp(`^${name}$`, 'i') });
+    const existing = await Provider.findOne({ name: new RegExp(`^${require('../../shared/utils/literalSearch')(name)}$`, 'i') });
     if (existing) throw new ConflictError(`A provider named '${name}' already exists.`);
 
-    return Provider.create({ name, baseUrl, apiKey, apiToken, adapterType, syncInterval, isActive });
+    return redactProvider(await Provider.create({ name, baseUrl, apiKey, apiToken, adapterType, syncInterval, isActive }));
 };
 
 const listProviders = async ({ includeInactive = false } = {}) => {
     const filter = includeInactive ? {} : { isActive: true };
-    return Provider.find(filter).sort({ name: 1 });
+    const providers = await Provider.find(filter).sort({ name: 1 });
+    return providers.map(redactProvider);
 };
 
 const getProviderById = async (providerId) => {
     const p = await Provider.findById(providerId);
     if (!p) throw new NotFoundError('Provider');
-    return p;
+    return redactProvider(p);
 };
 
 const updateProvider = async (providerId, updates) => {
@@ -44,7 +53,7 @@ const updateProvider = async (providerId, updates) => {
         { new: true, runValidators: true }
     );
     if (!p) throw new NotFoundError('Provider');
-    return p;
+    return redactProvider(p);
 };
 
 const deleteProvider = async (providerId) => {
@@ -80,7 +89,7 @@ const deleteProvider = async (providerId) => {
     await Provider.deleteOne({ _id: providerId });
 
     return {
-        provider,
+        provider: redactProvider(provider),
         detachedProducts: detachResult.modifiedCount || 0,
     };
 };

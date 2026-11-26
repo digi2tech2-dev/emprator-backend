@@ -100,7 +100,7 @@ const _normaliseAlkasrStatus = (alkasrStatus) => {
 // ─── Axios client factory ─────────────────────────────────────────────────────
 
 const _buildClient = (baseURL, token, timeoutMs = DEFAULT_TIMEOUT_MS) => {
-    const client = axios.create({
+    const client = require('../../../shared/utils/safeProviderHttp').create({
         transformResponse: [parseProviderJson],
         baseURL,
         timeout: timeoutMs,

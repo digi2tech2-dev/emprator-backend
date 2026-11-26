@@ -9,6 +9,8 @@ const catchAsync = require('../../shared/utils/catchAsync');
 // ─── Sensitive fields that must NEVER reach non-admin clients ─────────────────
 
 const SENSITIVE_FIELDS = [
+    'rawPayload',
+    'basePrice',
     'providerPrice',
     'markupType',
     'markupValue',
@@ -141,7 +143,7 @@ const verifyField = catchAsync(async (req, res) => {
     } catch (err) {
         return res.status(400).json({
             success: false,
-            message: err.message || 'Field verification failed.',
+            message: 'Field verification failed. Please check the supplied account details.',
         });
     }
 });

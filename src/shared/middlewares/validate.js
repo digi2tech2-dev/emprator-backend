@@ -15,7 +15,6 @@ const validate = (req, res, next) => {
             message: err.msg,
             value: /phone/i.test(err.path || err.param || '') ? '[REDACTED]' : err.value,
         }));
-        console.log('[VALIDATION_FAILED]', req.method, req.originalUrl, JSON.stringify(formatted, null, 2));
         throw new ValidationError('Request validation failed', formatted);
     }
     next();

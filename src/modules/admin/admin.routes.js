@@ -125,6 +125,7 @@ const adminOnly = authorize('ADMIN');
 
 // ─── Auth guard — applied to every route in this router ──────────────────────
 router.use(authenticate);
+router.use('/users/:id', require('../../shared/middlewares/accountMutation'));
 router.use(authorize('ADMIN', 'SUPERVISOR'));
 
 const attachTargetAppImage = (req, _res, next) => {
@@ -170,8 +171,8 @@ const validateReferralPayoutPaidBody = (req, res, next) => {
 // DASHBOARD STATISTICS
 // ═══════════════════════════════════════════════════════════════════════════════
 
-router.get('/dashboard/stats', statsCtrl.getDashboardStats);
-router.get('/stats', statsCtrl.getDashboardStats);
+router.get('/dashboard/stats', adminOnly, statsCtrl.getDashboardStats);
+router.get('/stats', adminOnly, statsCtrl.getDashboardStats);
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // USERS
@@ -271,17 +272,17 @@ router.patch(
 // PROVIDERS
 // ═══════════════════════════════════════════════════════════════════════════════
 
-router.get('/providers', requirePermission('MANAGE_SUPPLIERS'), providersCtrl.listProviders);
-router.post('/providers', requirePermission('MANAGE_SUPPLIERS'), validateBody(schemas.createProvider), providersCtrl.createProvider);
+router.get('/providers', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.listProviders);
+router.post('/providers', adminOnly, requirePermission('MANAGE_SUPPLIERS'), validateBody(schemas.createProvider), providersCtrl.createProvider);
 // sub-resource actions BEFORE /:id to avoid param collision
-router.get('/providers/:id/balance', requirePermission('MANAGE_SUPPLIERS'), providersCtrl.getProviderBalance);
-router.get('/providers/:id/products', requirePermission('MANAGE_SUPPLIERS'), providersCtrl.getProviderLiveProducts);
-router.post('/providers/:id/test-connection', requirePermission('MANAGE_SUPPLIERS'), providersCtrl.testProviderConnection);
-router.get('/providers/:id/check-order', requirePermission('MANAGE_SUPPLIERS'), providersCtrl.checkProviderOrder);
-router.get('/providers/:providerId/products/:externalProductId/price', requirePermission('MANAGE_SUPPLIERS'), providersCtrl.getProductPrice);
-router.patch('/providers/:id/toggle', requirePermission('MANAGE_SUPPLIERS'), providersCtrl.toggleProvider);
-router.get('/providers/:id', requirePermission('MANAGE_SUPPLIERS'), providersCtrl.getProviderById);
-router.patch('/providers/:id', requirePermission('MANAGE_SUPPLIERS'), validateBody(schemas.updateProvider), providersCtrl.updateProvider);
+router.get('/providers/:id/balance', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.getProviderBalance);
+router.get('/providers/:id/products', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.getProviderLiveProducts);
+router.post('/providers/:id/test-connection', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.testProviderConnection);
+router.get('/providers/:id/check-order', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.checkProviderOrder);
+router.get('/providers/:providerId/products/:externalProductId/price', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.getProductPrice);
+router.patch('/providers/:id/toggle', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.toggleProvider);
+router.get('/providers/:id', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.getProviderById);
+router.patch('/providers/:id', adminOnly, requirePermission('MANAGE_SUPPLIERS'), validateBody(schemas.updateProvider), providersCtrl.updateProvider);
 router.delete('/providers/:id', adminOnly, requirePermission('MANAGE_SUPPLIERS'), providersCtrl.deleteProvider);
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -382,7 +383,7 @@ router.post('/currencies', adminOnly, validateBody(schemas.createCurrency), catc
 // GROUPS  (thin proxy — full controller lives in groups module)
 // ═══════════════════════════════════════════════════════════════════════════════
 
-router.get('/groups', catchAsync(async (req, res) => {
+router.get('/groups', requirePermission('MANAGE_GROUPS'), catchAsync(async (req, res) => {
     const groups = await groupSvc.listGroups({ includeInactive: true });
     sendSuccess(res, { groups }, 'Groups retrieved');
 }));

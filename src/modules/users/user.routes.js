@@ -33,6 +33,7 @@ router.patch('/me', authenticateAllowIncompleteProfile, updateMyProfileValidatio
 // All remaining user routes require both authentication and a complete customer
 // profile. /me above remains available so a legacy customer can complete phone.
 router.use(authenticate);
+router.use('/:id', require('../../shared/middlewares/accountMutation'));
 
 /**
  * @route  PATCH /api/users/me/avatar

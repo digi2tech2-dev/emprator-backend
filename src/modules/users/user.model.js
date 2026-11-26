@@ -506,6 +506,8 @@ userSchema.virtual('profileCompletionRequired').get(function () {
 });
 
 // ─── Pre-save Hook: Hash Password ────────────────────────────────────────────
+require('../../shared/utils/apiTokenIndex')(userSchema);
+require('../../shared/utils/sessionControl').install(userSchema);
 userSchema.pre('validate', function (next) {
     if (this.isNew && !this.referralCode) {
         this.referralCode = generateReferralCode();
@@ -567,12 +569,16 @@ userSchema.methods.toSafeObject = function () {
         currency: walletSummary.currency,
         coins: walletSummary.walletBalance,
         balance: walletSummary.walletBalance,
+        // Email OTP is enforced at every login, including legacy accounts.
+        isTwoFactorEnabled: true,
     });
     delete obj.password;
     delete obj.twoFactorOtp;
     delete obj.twoFactorOtpExpires;
     delete obj.profileCompletionToken;
     delete obj.profileCompletionTokenExpires;
+    delete obj.apiTokenLookupHash;
+    delete obj.apiTokenLookupHash;
     delete obj.apiToken;
     delete obj.apiSecret;
     return obj;

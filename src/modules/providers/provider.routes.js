@@ -29,7 +29,7 @@ router.use(authenticate, authorize('ADMIN', 'SUPERVISOR'), requirePermission('MA
  * @route  GET  /api/providers
  * @desc   List all providers (pass ?includeInactive=true to see inactive)
  */
-router.get('/', controller.listProviders);
+router.get('/', authorize('ADMIN'), controller.listProviders);
 
 /**
  * @route  POST /api/providers
@@ -38,6 +38,7 @@ router.get('/', controller.listProviders);
  */
 router.post(
     '/',
+    authorize('ADMIN'),
     createProviderValidation, validate,
     controller.createProvider
 );
@@ -48,6 +49,7 @@ router.post(
  */
 router.get(
     '/:id',
+    authorize('ADMIN'),
     providerIdParamValidation, validate,
     controller.getProvider
 );
@@ -58,6 +60,7 @@ router.get(
  */
 router.patch(
     '/:id',
+    authorize('ADMIN'),
     updateProviderValidation, validate,
     controller.updateProvider
 );
